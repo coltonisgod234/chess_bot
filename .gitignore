@@ -1,2 +1,7 @@
 /target
 lichess-bot/
+
+#ignore perf.data and flamegraph.svg
+*.svg
+*.data
+*.old

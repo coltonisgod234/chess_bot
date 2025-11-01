@@ -7,5 +7,7 @@ edition = "2024"
 user_plays_black = []
 
 [dependencies]
+bitflags = "2.10.0"
+heapless = "0.9.1"
 pleco = "0.5.0"
 rayon = "1.11.0"

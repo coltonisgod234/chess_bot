@@ -1,9 +1,10 @@
-use pleco::{BitMove, Board};
+use pleco::{BitMove, Board, MoveList};
 
 use crate::ai::eval::{evaluate, Score};
 
 pub mod eval;
 pub mod squares;
+pub mod interest;
 
 pub fn negamax(board: &mut Board, depth: u32, mut alpha: Score, beta: Score) -> Score {
     if depth == 0 || board.stalemate() || board.checkmate() {
@@ -12,11 +13,18 @@ pub fn negamax(board: &mut Board, depth: u32, mut alpha: Score, beta: Score) -> 
 
     let mut best_score: Score = Score::MIN + 1;
 
-    for mv in board.generate_moves() {
-        board.apply_move(mv);
+    // move ordering
+    let mut moves = board.generate_moves();
+    moves.sort_by_key(|mv| {
+        interest::move_interest(board, mv)
+    });
+
+    for mv in board.generate_moves().iter() {
+        board.apply_move(*mv);
         let score: Score = -negamax(board, depth - 1, -beta, -alpha);
         board.undo_move();
 
+        // alpha-beta pruning
         if score >= beta {
             return score;  // prune
         }
@@ -31,7 +39,7 @@ pub fn negamax(board: &mut Board, depth: u32, mut alpha: Score, beta: Score) -> 
     return best_score;
 }
 
-pub fn find_best_move_sync(board: &mut Board, depth: u32) -> Option<BitMove> {
+pub fn find_best_move(board: &mut Board, depth: u32) -> Option<BitMove> {
     let mut best_move = None;
     let mut best_score: Score = Score::MIN + 1;
 
@@ -39,11 +47,6 @@ pub fn find_best_move_sync(board: &mut Board, depth: u32) -> Option<BitMove> {
     let beta: Score = Score::MAX - 1;
 
     for mv in board.generate_moves() {
-        /* doing this at the root is ok because generally we only make a few copies
-         * (up to about 40). But inside negamax(), we want to play the move on one
-         * of these copies, simply because it's much faster than allocating a new
-         * board each time. 
-         */
         board.apply_move(mv);
         let score: Score = -negamax(board, depth - 1, -beta, -alpha);
         board.undo_move();

@@ -1,4 +1,4 @@
-use pleco::Piece;
+use pleco::{Piece, PieceType};
 use super::Score;
 
 pub const EMPTY: [Score; 64] = [
@@ -25,7 +25,7 @@ const fn invert_encouragement_table(input: [Score; 64]) -> [Score; 64] {
     ]
 }
 
-// ENDGAME PAWN
+// pawns - end
 pub const ENDGAME_PAWN_SQUARES_WHITE: [Score; 64] = [
     100, 100, 100, 100, 100, 100, 100, 100,
     90, 90, 90, 90, 90, 90, 90, 90,
@@ -38,6 +38,7 @@ pub const ENDGAME_PAWN_SQUARES_WHITE: [Score; 64] = [
 ];
 pub const ENDGAME_PAWN_SQUARES_BLACK: [Score; 64] = invert_encouragement_table(ENDGAME_PAWN_SQUARES_WHITE);
 
+// pawns - early
 pub const EARLYGAME_PAWN_SQUARES_WHITE: [Score; 64] = [
     000, 000, 000, 000, 000, 000, 000, 000,
     000, 000, 000, 000, 000, 000, 000, 000,
@@ -50,43 +51,63 @@ pub const EARLYGAME_PAWN_SQUARES_WHITE: [Score; 64] = [
 ];
 pub const EARLYGAME_PAWN_SQUARES_BLACK: [Score; 64] = invert_encouragement_table(EARLYGAME_PAWN_SQUARES_WHITE);
 
-// BISHOP TABLES
-pub const ENDGAME_BISHOP_SQUARES_WHITE: [Score; 64] = [
-    100, 100, 100, 100, 100, 100, 100, 100,
-    90, 90, 90, 90, 90, 90, 90, 90,
-    80, 80, 80, 80, 80, 80, 80, 80,
-    70, 70, 70, 70, 70, 70, 70, 70,
-    60, 60, 60, 60, 60, 60, 60, 60,
-    50, 50, 50, 50, 50, 50, 50, 50,
-    40, 40, 40, 40, 40, 40, 40, 40,
+// king - early
+pub const EARLYGAME_KING_SQUARES_WHITE: [Score; 64] = [
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    10, 10, 10, 10, 10, 10, 10, 10,
+    20, 20, 20, 20, 20, 20, 20, 20,
     30, 30, 30, 30, 30, 30, 30, 30,
+    40, 40, 40, 40, 40, 40, 40, 40,
+    40, 40, 40, 40, 40, 40, 40, 40,
+    60, 60, 60, 60, 60, 60, 60, 60,
 ];
-pub const ENDGAME_BISHOP_SQUARES_BLACK: [Score; 64] = invert_encouragement_table(ENDGAME_BISHOP_SQUARES_WHITE);
+pub const EARLYGAME_KING_SQUARES_BLACK: [Score; 64] = invert_encouragement_table(EARLYGAME_KING_SQUARES_WHITE);
 
-pub const ERALYGAME_BISHOP_SQUARES_WHITE: [Score; 64] = [
-    000, 000, 000, 000, 000, 000, 000, 000,
-    000, 000, 000, 000, 000, 000, 000, 000,
-    000, 000, 050, 000, 000, 000, 050, 000,
-    000, 050, 060, 050, 000, 050, 060, 050,
-    050, 060, 100, 060, 050, 060, 100, 060,
-    060, 100, 060, 100, 060, 100, 060, 100,
-    100, 060, 050, 060, 100, 060, 050, 060,
-    000, 000, 000, 000, 000, 000, 000, 000,
+// queen - early
+pub const EARLYGAME_QUEEN_SQUARES_WHITE: [Score; 64] = [
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    100, 100, 100, 100, 100, 100, 100, 100,
+    100, 100, 100, 100, 100, 100, 100, 100,
 ];
-pub const ERALYGAME_BISHOP_SQUARES_BLACK: [Score; 64] = invert_encouragement_table(ERALYGAME_BISHOP_SQUARES_WHITE);
+pub const EARLYGAME_QUEEN_SQUARES_BLACK: [Score; 64] = invert_encouragement_table(EARLYGAME_QUEEN_SQUARES_WHITE);
+
+// queen - end
+pub const ENDGAME_QUEEN_SQUARES_WHITE: [Score; 64] = [
+    070, 080, 080, 080, 080, 080, 080, 080,
+    070, 080, 090, 100, 100, 090, 090, 080,
+    070, 080, 100, 100, 100, 100, 090, 080,
+    070, 080, 100, 100, 100, 100, 090, 080,
+    070, 080, 100, 100, 100, 100, 090, 080,
+    070, 080, 090, 100, 100, 090, 090, 080,
+    070, 080, 080, 080, 080, 080, 080, 080,
+    070, 070, 070, 070, 070, 070, 070, 070,
+];
+pub const ENDGAME_QUEEN_SQUARES_BLACK: [Score; 64] = invert_encouragement_table(ENDGAME_QUEEN_SQUARES_WHITE);
 
 pub fn endgame_piece(piece: &Piece, sq: u8) -> Score {
     return match piece {
-        Piece::BlackPawn => ENDGAME_PAWN_SQUARES_BLACK[sq as usize],
-        Piece::WhitePawn => ENDGAME_PAWN_SQUARES_WHITE[sq as usize],
+        Piece::BlackPawn => ENDGAME_PAWN_SQUARES_BLACK[sq as usize] - 40,  // discourage pushing pawns
+        Piece::WhitePawn => ENDGAME_PAWN_SQUARES_WHITE[sq as usize] - 40,
+        Piece::WhiteQueen => ENDGAME_QUEEN_SQUARES_WHITE[sq as usize],
+        Piece::BlackQueen => ENDGAME_QUEEN_SQUARES_BLACK[sq as usize],
         _ => 0
     }
 }
 
 pub fn earlygame_piece(piece: &Piece, sq: u8) -> Score {
     return match piece {
-        Piece::BlackPawn => EARLYGAME_PAWN_SQUARES_BLACK[sq as usize],
-        Piece::WhitePawn => EARLYGAME_PAWN_SQUARES_WHITE[sq as usize],
+        Piece::BlackPawn => EARLYGAME_PAWN_SQUARES_BLACK[sq as usize] - 30,
+        Piece::WhitePawn => EARLYGAME_PAWN_SQUARES_WHITE[sq as usize] - 30,
+        Piece::BlackKing => EARLYGAME_KING_SQUARES_BLACK[sq as usize],
+        Piece::WhiteKing => EARLYGAME_KING_SQUARES_WHITE[sq as usize],
+        Piece::WhiteQueen => EARLYGAME_QUEEN_SQUARES_WHITE[sq as usize],
+        Piece::BlackQueen => EARLYGAME_QUEEN_SQUARES_BLACK[sq as usize],
         _ => 0
     }
 }
