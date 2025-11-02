@@ -1,4 +1,4 @@
-use std::fmt::{Display, Error, Write};
+use std::{fmt::{Display, Error, Write}, ops::Not};
 
 use bitflags::bitflags;
 
@@ -20,6 +20,16 @@ pub enum PieceType {
 pub enum Colour {
     White = 0,
     Black = 1,
+}
+
+impl Not for Colour {
+    type Output = Colour;
+    fn not(self) -> Self::Output {
+        return match self {
+            Self::White => Self::Black,
+            Self::Black => Self::White
+        }
+    }
 }
 
 // 
@@ -214,7 +224,7 @@ impl Board {
     }
 
     pub fn is_in_check(&self, c: Colour) -> bool {
-        let moves = movegen::generate_pseudolegal_moves(self, c);
+        let moves = movegen::generate_pseudolegal_moves(self, !c);  // opposite of c, as `Colour` implements it that way
         let king_square = self.king_square(c);
 
         for m in moves {
@@ -230,7 +240,7 @@ impl Board {
     // FIXME: en passant
     pub fn apply_info(&mut self, m: Move) -> UndoInfo {
         let captured_piece: Option<Piece> = self.pieces[m.to as usize];  // what's being replaced
-        let moving_piece: Option<Piece> = self.pieces[m.from as usize].take();  // can't be `None`. If it is, your board is invalid YOU FOCKING STOOBID
+        let moving_piece: Option<Piece> = self.pieces[m.from as usize].take();  // can't be `None`. If it is, your move/board is invalid YOU FOCKING STOOBID
         self.pieces[m.to as usize] = moving_piece;
 
         // handle promotions
@@ -289,7 +299,6 @@ impl Board {
     pub fn unapply_info(&mut self, info: UndoInfo) {
         // in this function, `from` is where we are "moving" to
         // and `to` is where we are "moving" from.
-        // In reality, it's more like "un-move."
 
         // move backwards and un-capture
         if info.move_made.promotion.is_some() {

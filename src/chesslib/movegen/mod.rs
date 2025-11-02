@@ -4,6 +4,8 @@ pub mod rook;
 pub mod bishop;
 pub mod pawn;
 pub mod queen;
+pub mod king;
+pub mod knight;
 
 // diagonals
 pub const UP_LEFT_DIR: isize = 7;
@@ -84,7 +86,9 @@ pub fn generate_pseudolegal_moves(b: &Board, c: Colour) -> MoveList {
                 PieceType::Pawn => legal_moves.extend(pawn::gen_pawn_moves(b, i as u8, p)),
                 PieceType::Rook => legal_moves.extend(rook::generate_rook_pseudolegals(b, i as u8, p)),
                 PieceType::Bishop => legal_moves.extend(bishop::generate_bishop_pseudolegals(b, i as u8, p)),
-                _ => {}
+                PieceType::Queen => legal_moves.extend(queen::generate_queen_pseudolegals(b, i as u8, p)),
+                PieceType::King => legal_moves.extend(king::generate_king_pseudolegals(b, i as u8, p)),
+                PieceType::Knight => legal_moves.extend(knight::generate_knight_pseudolegals(b, i as u8, p)),
             }
         } else {
             continue;
